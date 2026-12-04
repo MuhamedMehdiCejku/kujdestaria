@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1724">
+<title>Kujdestaria</title>
+<style>
+:root{
+  --bg:#eef1f6;--card:#fff;--ink:#101828;--mut:#5d6b82;--line:#dde3ec;
+  --day:#e0a021;--night:#5667e8;--rest:#3f9c78;
+  --daybg:#fdf2d9;--nightbg:#e6e9fd;--restbg:#e0f2ea;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1724;--card:#182233;--ink:#eef2f9;--mut:#93a1b8;--line:#263349;
+  --day:#f2b33d;--night:#8d9bff;--rest:#69c9a1;
+  --daybg:#3a3017;--nightbg:#232b5c;--restbg:#173a2e;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1724;--card:#182233;--ink:#eef2f9;--mut:#93a1b8;--line:#263349;
+  --day:#f2b33d;--night:#8d9bff;--rest:#69c9a1;
+  --daybg:#3a3017;--nightbg:#232b5c;--restbg:#173a2e;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "Instrument Sans",system-ui,sans-serif;min-height:100%}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,.big{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{height:64px;width:auto;border-radius:12px;background:#fff;padding:3px;display:block}
+.brand small{display:block;color:var(--mut);font-size:12px;font-weight:600;line-height:1.2}
+.nav:disabled{opacity:.3;cursor:default}
+.top h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.pill:focus-visible,.cell:focus-visible,.nav:focus-visible{outline:2px solid var(--night);outline-offset:2px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center}
+.hero .date{color:var(--mut);font-weight:500;font-size:14px}
+.hero .big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:6px 0 8px}
+.hero .hrs{font-weight:600;font-size:15px}
+.now{margin-top:12px;padding:9px 12px;border-radius:14px;font-size:14px;font-weight:600}
+.day .now{background:var(--daybg)}.night .now{background:var(--nightbg)}.rest .now{background:var(--restbg)}
+.day .big{color:var(--day)}.night .big{color:var(--night)}.rest .big{color:var(--rest)}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+.dial{width:150px;height:150px}
+.dial text{fill:var(--mut);font:600 10px "Instrument Sans",sans-serif}
+.cal{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calhead h2{font-size:18px;font-weight:700}
+.nav{width:40px;height:40px;border-radius:12px;font-size:20px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--mut);font-weight:600;padding:4px 0}
+.cell{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;font-size:15px;position:relative}
+.cell.out{visibility:hidden}
+.cell i{width:7px;height:7px;border-radius:50%;display:block}
+.cell.day i{background:var(--day)}.cell.night i{background:var(--night)}.cell.rest i{background:var(--rest);opacity:.55}
+.cell.day{background:var(--daybg)}.cell.night{background:var(--nightbg)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.sel{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:block}
+.next{margin-top:16px}
+.next h2{font-size:17px;margin:0 4px 8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:8px}
+.row b{display:block;font-weight:600}.row small{color:var(--mut)}
+.bar{width:6px;align-self:stretch;border-radius:3px}
+.bar.day{background:var(--day)}.bar.night{background:var(--night)}
+.row .when{margin-left:auto;text-align:right;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><img class="logo" src="logo.png" alt="Spitali i Përgjithshëm Prizren"><div><h1>Kujdestaria</h1><small>Spitali i Përgjithshëm Prizren</small></div></div>
+    <button class="pill" id="today">Sot</button>
+  </div>
+  <section class="hero" id="hero" aria-live="polite"></section>
+  <section class="cal">
+    <div class="calhead">
+      <button class="nav" id="prev" aria-label="Muaji i kaluar">‹</button>
+      <h2 id="mtitle"></h2>
+      <button class="nav" id="next" aria-label="Muaji i ardhshëm">›</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--day)"></i>Dita 07:00–19:00</span>
+      <span><i style="background:var(--night)"></i>Nata 19:00–07:00</span>
+      <span><i style="background:var(--rest);opacity:.55"></i>Pushim</span>
+    </div>
+  </section>
+  <section class="next">
+    <h2>Ndërrimet e radhës</h2>
+    <div id="list"></div>
+  </section>
+</div>
+<script>
+const MONTHS=["Janar","Shkurt","Mars","Prill","Maj","Qershor","Korrik","Gusht","Shtator","Tetor","Nëntor","Dhjetor"];
+const DOW=["E Hënë","E Martë","E Mërkurë","E Enjte","E Premte","E Shtunë","E Diel"];
+const ANCHOR=Date.UTC(2026,11,4)/864e5; // 4 Dhjetor 2026 = nata (ciklusi 1)
+const INFO=[
+ {k:"day",t:"Ndërrimi i ditës",h:"07:00 – 19:00"},
+ {k:"night",t:"Ndërrimi i natës",h:"19:00 – 07:00 (e nesërmja)"},
+ {k:"rest",t:"Pushim",h:"Pas orës 07:00",n:"Deri në 07:00 vazhdon ndërrimi i natës nga dje."},
+ {k:"rest",t:"Pushim",h:"I gjithë dita",n:"Nesër fillon ndërrimi i ditës 07:00."}
+];
+const cyc=(y,m,d)=>(((Math.round(Date.UTC(y,m,d)/864e5-ANCHOR)+1)%4)+4)%4;
+const wd=(y,m,d)=>(new Date(y,m,d).getDay()+6)%7;
+const MIN={y:2026,m:0},MAX={y:2042,m:11}; // kalendari: Janar 2026 – Dhjetor 2042
+const now=new Date();
+let T={y:now.getFullYear(),m:now.getMonth(),d:now.getDate()};
+let S={...T}, V={y:T.y,m:T.m};
+const same=(a,b)=>a.y===b.y&&a.m===b.m&&a.d===b.d;
+const $=id=>document.getElementById(id);
+
+function arc(a,b,col,op){ // hours a..b on 24h dial
+  const r=56,cx=75,cy=75,p=h=>{const t=(h/24)*2*Math.PI-Math.PI/2;return [cx+r*Math.cos(t),cy+r*Math.sin(t)]};
+  const [x1,y1]=p(a),[x2,y2]=p(b),large=(b-a)>12?1:0;
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="butt" opacity="${op}"/>`;
+}
+function dial(c){
+  let a='';
+  if(c===0)a=arc(7,19,'var(--day)',1);
+  if(c===1)a=arc(19,23.999,'var(--night)',1);
+  if(c===2)a=arc(0.001,7,'var(--night)',.45);
+  const ticks=[0,6,12,18].map(h=>{const t=(h/24)*2*Math.PI-Math.PI/2;return `<text x="${75+36*Math.cos(t)}" y="${78+36*Math.sin(t)}" text-anchor="middle">${String(h).padStart(2,'0')}</text>`}).join('');
+  return `<svg class="dial" viewBox="0 0 150 150" role="img" aria-label="Orari 24 orë"><circle cx="75" cy="75" r="56" fill="none" stroke="var(--line)" stroke-width="14"/>${a}${ticks}</svg>`;
+}
+function status(c){
+  if(!same(S,T))return null;
+  const h=now.getHours()+now.getMinutes()/60;
+  if(c===0)return h<7?"Fillon sot në 07:00":h<19?"Tani je në punë, deri në 19:00":"Ndërrimi përfundoi";
+  if(c===1)return h<19?"Fillon sonte në 19:00":"Tani je në punë, deri nesër 07:00";
+  if(c===2)return h<7?"Tani je ende në punë, deri në 07:00":"Tani je në pushim";
+  return "Tani je në pushim";
+}
+function renderHero(){
+  const c=cyc(S.y,S.m,S.d),i=INFO[c],st=status(c);
+  $('hero').className='hero '+i.k;
+  $('hero').innerHTML=`<div>
+    <div class="date">${DOW[wd(S.y,S.m,S.d)]}, ${S.d} ${MONTHS[S.m]} ${S.y}</div>
+    <div class="big">${i.t}</div><div class="hrs">${i.h}</div>
+    ${st?`<div class="now">${st}</div>`:''}
+    ${i.n?`<div class="note">${i.n}</div>`:''}</div>${dial(c)}`;
+}
+function renderCal(){
+  $('mtitle').textContent=MONTHS[V.m]+' '+V.y;
+  let h=DOW.map(d=>`<div class="dow">${d.replace('E ','').slice(0,3)}</div>`).join('');
+  const first=wd(V.y,V.m,1),n=new Date(V.y,V.m+1,0).getDate();
+  for(let i=0;i<first;i++)h+='<div class="cell out"></div>';
+  for(let d=1;d<=n;d++){
+    const o={y:V.y,m:V.m,d},k=INFO[cyc(V.y,V.m,d)].k;
+    h+=`<button class="cell ${k}${same(o,T)?' today':''}${same(o,S)?' sel':''}" data-d="${d}" aria-label="${d} ${MONTHS[V.m]}: ${INFO[cyc(V.y,V.m,d)].t}">${d}<i></i></button>`;
+  }
+  $('grid').innerHTML=h;
+}
+function renderList(){
+  let h='',cnt=0,dt=new Date(S.y,S.m,S.d);
+  for(let n=0;n<40&&cnt<4&&dt.getFullYear()<=MAX.y;n++){
+    const c=cyc(dt.getFullYear(),dt.getMonth(),dt.getDate());
+    if(c<2&&!(n===0&&false)){
+      const i=INFO[c],e=new Date(dt);if(c===1)e.setDate(e.getDate()+1);
+      h+=`<div class="row"><div class="bar ${i.k}"></div><div><b>${i.t}</b><small>${i.h}</small></div><div class="when">${DOW[(dt.getDay()+6)%7].replace('E ','')}<br><small>${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}</small></div></div>`;
+      cnt++;
+    }
+    dt.setDate(dt.getDate()+1);
+  }
+  $('list').innerHTML=h;
+}
+const idx=(y,m)=>y*12+m;
+function clampV(){if(idx(V.y,V.m)<idx(MIN.y,MIN.m)){V.y=MIN.y;V.m=MIN.m}if(idx(V.y,V.m)>idx(MAX.y,MAX.m)){V.y=MAX.y;V.m=MAX.m}}
+function renderNav(){$('prev').disabled=idx(V.y,V.m)<=idx(MIN.y,MIN.m);$('next').disabled=idx(V.y,V.m)>=idx(MAX.y,MAX.m)}
+function render(){clampV();renderHero();renderCal();renderList();renderNav()}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.cell[data-d]');if(!b)return;S={y:V.y,m:V.m,d:+b.dataset.d};render()});
+$('prev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}clampV();renderCal();renderNav()};
+$('next').onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}clampV();renderCal();renderNav()};
+$('today').onclick=()=>{S={...T};V={y:T.y,m:T.m};render()};
+render();
+</script>
+</body>
+</html>
